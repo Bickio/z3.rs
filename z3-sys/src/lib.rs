@@ -8001,10 +8001,17 @@ unsafe extern "C" {
     pub fn Z3_qe_lite(c: Z3_context, vars: Z3_ast_vector, body: Z3_ast) -> Z3_ast;
 }
 
-#[cfg(not(windows))]
+// Cross-compilation to Windows with MinGW uses standard naming
+#[cfg(all(target_os = "windows", target_env = "gnu"))]
 #[link(name = "z3")]
 unsafe extern "C" {}
 
-#[cfg(windows)]
+// Native Windows compilation (MSVC) uses libz3
+#[cfg(all(target_os = "windows", target_env = "msvc"))]
 #[link(name = "libz3")]
+unsafe extern "C" {}
+
+// All other platforms use standard naming
+#[cfg(not(target_os = "windows"))]
+#[link(name = "z3")]
 unsafe extern "C" {}

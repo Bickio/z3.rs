@@ -102,7 +102,8 @@ mod gh_release {
             "cargo:rustc-link-search=native={}",
             lib.parent().unwrap().display()
         );
-        if cfg!(target_os = "windows") {
+        // Handle different Windows environments properly
+        if cfg!(all(target_os = "windows", target_env = "msvc")) {
             println!("cargo:rustc-link-lib=static=libz3");
         } else {
             println!("cargo:rustc-link-lib=static=z3");
@@ -374,7 +375,8 @@ fn build_bundled_z3() {
         "Should have found the lib directory for our built Z3"
     );
 
-    if cfg!(target_os = "windows") {
+    // Handle different Windows environments properly
+    if cfg!(all(target_os = "windows", target_env = "msvc")) {
         println!("cargo:rustc-link-lib=static=libz3");
     } else {
         println!("cargo:rustc-link-lib=static=z3");
