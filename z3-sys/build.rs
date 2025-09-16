@@ -345,6 +345,15 @@ fn build_bundled_z3() {
         cfg.cxxflag("-DWIN32");
         cfg.cxxflag("-D_WINDOWS");
         cfg.define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreadedDLL");
+
+        // Add static linking for MinGW cross-compilation to avoid libstdc++-6.dll dependency
+        if env::var("TARGET").unwrap().contains("gnu") {
+            // Use environment variables to pass flags to CMake
+            cfg.env("CXXFLAGS", "-static-libgcc -static-libstdc++");
+            cfg.env("LDFLAGS", "-static-libgcc -static-libstdc++");
+            cfg.define("CMAKE_CXX_LINK_FLAGS", "-static-libgcc -static-libstdc++");
+            cfg.define("CMAKE_EXE_LINKER_FLAGS", "-static-libgcc -static-libstdc++");
+        }
     } else if env::var("TARGET").unwrap().starts_with("wasm") {
         // for wasm targets, ensure we allow exceptions
         // because z3 has some exceptions
